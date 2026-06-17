@@ -1,0 +1,14 @@
+# Personal/sample 3D scan files (loaded at runtime via upload, not bundled)
+*.stl
+*.obj
+*.glb
+*.gltf
+*.fbx
+*.ply
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# Vercel
+.vercel
