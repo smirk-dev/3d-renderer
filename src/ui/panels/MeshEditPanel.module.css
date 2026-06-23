@@ -1,0 +1,161 @@
+/* ---------------------------------------------------------------------------
+   MeshEditPanel — edit-mode workbench styling. Builds on theme.css shared
+   classes (.panel/.btn/.row); only adds layout + a couple of edit-mode-specific
+   bits (segmented control, op grids, analysis report rows).
+   --------------------------------------------------------------------------- */
+
+.subtitle {
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted);
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- section scaffolding ------------------------------------------------- */
+.section {
+  margin-bottom: 10px;
+}
+.sectionLabel {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted-2);
+  margin: 2px 0 6px;
+}
+
+/* ---- header / element-mode segmented control ----------------------------- */
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.segmented > button {
+  appearance: none;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: var(--panel-3);
+  color: var(--text);
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.12s;
+  white-space: nowrap;
+}
+.segmented > button:last-child {
+  border-right: none;
+}
+.segmented > button:hover {
+  background: var(--border);
+}
+.segmented > button.segActive {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-weight: 600;
+}
+
+/* ---- selection summary --------------------------------------------------- */
+.counts {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--muted);
+}
+.count > b {
+  color: var(--text);
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+/* ---- button grids -------------------------------------------------------- */
+.btnGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.btnGrid.two {
+  grid-template-columns: repeat(2, 1fr);
+}
+.btnGrid .btn {
+  width: 100%;
+}
+
+/* ---- parameter rows ------------------------------------------------------ */
+.paramRow {
+  display: grid;
+  grid-template-columns: 1fr 64px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.paramRow > label {
+  color: var(--muted);
+  font-size: 11px;
+}
+.paramRow input[type='number'] {
+  width: 100%;
+}
+
+.sliderRow {
+  display: grid;
+  grid-template-columns: 1fr 40px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.sliderRow > .sliderVal {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text);
+  text-align: right;
+}
+
+/* ---- analysis report ----------------------------------------------------- */
+.report {
+  margin-top: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.reportRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.reportRow:last-child {
+  border-bottom: none;
+}
+.reportRow > span {
+  color: var(--muted);
+}
+.reportRow > b {
+  font-family: var(--mono);
+  font-weight: 600;
+  color: var(--text);
+}
+.reportRow > b.warnValue {
+  color: var(--warn);
+}
