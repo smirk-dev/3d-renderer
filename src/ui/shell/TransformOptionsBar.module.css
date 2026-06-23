@@ -1,0 +1,138 @@
+/* ---------------------------------------------------------------------------
+   TransformOptionsBar — compact header control cluster. Right-aligned by the
+   host header via margin-left:auto. Theme-consistent (theme.css vars).
+   --------------------------------------------------------------------------- */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  height: 100%;
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* labelled select (pivot / orientation) */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.icon {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  flex: none;
+}
+
+.select {
+  width: auto;
+  max-width: 140px;
+  padding: 3px 6px;
+  height: 24px;
+  font-size: 11px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  cursor: pointer;
+}
+.select:hover { border-color: var(--border-strong); }
+.select:focus { border-color: var(--accent); }
+
+.divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  flex: none;
+  margin: 0 2px;
+}
+
+/* snap cluster */
+.snapGroup {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.snapToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-3);
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: 0.12s;
+  white-space: nowrap;
+}
+.snapToggle:hover {
+  background: var(--border);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.snapLabel { line-height: 1; }
+
+.increment {
+  width: 56px;
+  height: 24px;
+  padding: 3px 6px;
+  font-size: 11px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--mono);
+}
+.increment:focus { border-color: var(--accent); }
+.increment:disabled { opacity: 0.45; cursor: default; }
+
+.snapModes {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.modeBtn {
+  width: 22px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-3);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--mono);
+  cursor: pointer;
+  transition: 0.12s;
+}
+.modeBtn:hover:not(:disabled) {
+  background: var(--border);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.modeBtn:disabled { opacity: 0.4; cursor: default; }
+
+/* active state shared by snap toggle + mode buttons */
+.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+.active:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
