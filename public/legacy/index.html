@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Universal 3D Renderer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧊</text></svg>" />
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22cc;
+    --panel-solid: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #2f81f7;
+    --accent-hover: #4493f8;
+    --danger: #f85149;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    user-select: none;
+  }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; }
+
+  /* ---- Sidebar ---- */
+  #sidebar {
+    position: absolute; top: 0; left: 0; bottom: 0;
+    width: 290px;
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    z-index: 10;
+    transition: transform .25s ease;
+  }
+  #sidebar.collapsed { transform: translateX(-290px); }
+  .sb-header {
+    padding: 16px 18px; border-bottom: 1px solid var(--border);
+  }
+  .sb-header h1 { font-size: 16px; font-weight: 600; letter-spacing: .2px; }
+  .sb-header p { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .sb-body { flex: 1; overflow-y: auto; padding: 14px 16px; }
+  .sb-body::-webkit-scrollbar { width: 8px; }
+  .sb-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .section { margin-bottom: 20px; }
+  .section h2 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .8px;
+    color: var(--muted); margin-bottom: 9px; font-weight: 600;
+  }
+
+  button.btn {
+    width: 100%; padding: 9px 12px; border-radius: 7px;
+    border: 1px solid var(--border); background: #21262d; color: var(--text);
+    font-size: 13px; cursor: pointer; transition: .15s; text-align: left;
+  }
+  button.btn:hover { background: #2d333b; border-color: #444c56; }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); text-align: center; font-weight: 600; }
+  button.btn.primary:hover { background: var(--accent-hover); }
+
+  .row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; gap: 10px; }
+  .row label { font-size: 13px; color: var(--text); }
+  .row .ctrl { display: flex; align-items: center; gap: 8px; }
+
+  /* toggle switch */
+  .switch { position: relative; width: 38px; height: 21px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; background: #30363d; border-radius: 21px;
+    cursor: pointer; transition: .2s;
+  }
+  .slider::before {
+    content: ""; position: absolute; height: 15px; width: 15px; left: 3px; top: 3px;
+    background: #fff; border-radius: 50%; transition: .2s;
+  }
+  .switch input:checked + .slider { background: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(17px); }
+
+  input[type=range] { width: 120px; accent-color: var(--accent); }
+  input[type=color] {
+    width: 34px; height: 24px; border: 1px solid var(--border); border-radius: 5px;
+    background: none; cursor: pointer; padding: 0;
+  }
+  select {
+    background: #21262d; color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 8px; font-size: 12px; cursor: pointer;
+  }
+
+  /* ---- Info panel ---- */
+  #info {
+    font-size: 12px; color: var(--muted); line-height: 1.7;
+  }
+  #info .ikey { color: var(--text); }
+  #info b { color: var(--text); font-weight: 600; }
+
+  .fmt-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .fmt-list span {
+    font-size: 10px; background: #21262d; border: 1px solid var(--border);
+    padding: 2px 6px; border-radius: 4px; color: var(--muted);
+  }
+
+  /* ---- Top bar toggle button ---- */
+  #toggleSidebar {
+    position: absolute; top: 14px; left: 304px; z-index: 11;
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--panel-solid); border: 1px solid var(--border);
+    color: var(--text); cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: left .25s ease;
+  }
+  #sidebar.collapsed ~ #toggleSidebar { left: 14px; }
+  #toggleSidebar:hover { background: #2d333b; }
+
+  /* ---- Drop overlay ---- */
+  #dropZone {
+    position: absolute; inset: 0; z-index: 50;
+    background: rgba(13,17,23,.85); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  #dropZone.active { display: flex; }
+  #dropZone .inner {
+    border: 3px dashed var(--accent); border-radius: 18px;
+    padding: 60px 90px; text-align: center;
+  }
+  #dropZone h2 { font-size: 26px; margin-bottom: 8px; }
+  #dropZone p { color: var(--muted); }
+
+  /* ---- Empty / loading state ---- */
+  #stage-msg {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    text-align: center; z-index: 5; pointer-events: none; width: 80%; max-width: 420px;
+  }
+  #stage-msg .big { font-size: 17px; color: var(--text); margin-bottom: 8px; }
+  #stage-msg .small { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .spinner {
+    width: 34px; height: 34px; border: 3px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin .8s linear infinite; margin: 0 auto 14px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---- Toast ---- */
+  #toast {
+    position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+    z-index: 60; display: flex; flex-direction: column; gap: 8px; align-items: center;
+  }
+  .toast-item {
+    background: var(--panel-solid); border: 1px solid var(--border);
+    padding: 10px 16px; border-radius: 8px; font-size: 13px; max-width: 460px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  }
+  .toast-item.err { border-color: var(--danger); color: #ffb3ae; }
+  .toast-item.ok { border-color: #238636; }
+
+  /* ---- HUD bottom-right ---- */
+  #hud {
+    position: absolute; bottom: 12px; right: 14px; z-index: 9;
+    font-size: 11px; color: var(--muted); text-align: right; line-height: 1.6;
+    background: var(--panel); padding: 8px 11px; border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  kbd {
+    background: #21262d; border: 1px solid var(--border); border-radius: 4px;
+    padding: 1px 5px; font-size: 10px; color: var(--text);
+  }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<aside id="sidebar">
+  <div class="sb-header">
+    <h1>🧊 Universal 3D Renderer</h1>
+    <p>Drag &amp; drop a model anywhere to view it</p>
+  </div>
+  <div class="sb-body">
+
+    <div class="section">
+      <button class="btn primary" id="openBtn">＋ Open 3D File</button>
+      <input type="file" id="fileInput" multiple style="display:none"
+        accept=".stl,.obj,.mtl,.gltf,.glb,.fbx,.ply,.dae,.3mf,.3ds,.wrl,.vrml,.vtk,.pcd,.xyz,.amf,.usdz,.bin,.jpg,.jpeg,.png,.bmp" />
+    </div>
+
+    <div class="section">
+      <h2>Scene</h2>
+      <div class="row"><label>Auto-rotate</label>
+        <label class="switch"><input type="checkbox" id="autoRotate"><span class="slider"></span></label></div>
+      <div class="row"><label>Wireframe</label>
+        <label class="switch"><input type="checkbox" id="wireframe"><span class="slider"></span></label></div>
+      <div class="row"><label>Grid</label>
+        <label class="switch"><input type="checkbox" id="grid" checked><span class="slider"></span></label></div>
+      <div class="row"><label>Axes</label>
+        <label class="switch"><input type="checkbox" id="axes"><span class="slider"></span></label></div>
+      <div class="row"><label>Flat shading</label>
+        <label class="switch"><input type="checkbox" id="flat"><span class="slider"></span></label></div>
+    </div>
+
+    <div class="section">
+      <h2>Appearance</h2>
+      <div class="row"><label>Background</label>
+        <div class="ctrl"><input type="color" id="bgColor" value="#0d1117"></div></div>
+      <div class="row"><label>Model color</label>
+        <div class="ctrl"><input type="color" id="modelColor" value="#b9c2cc"></div></div>
+      <div class="row"><label>Use file material</label>
+        <label class="switch"><input type="checkbox" id="useMat" checked><span class="slider"></span></label></div>
+      <div class="row"><label>Metalness</label>
+        <div class="ctrl"><input type="range" id="metalness" min="0" max="1" step="0.01" value="0.1"></div></div>
+      <div class="row"><label>Roughness</label>
+        <div class="ctrl"><input type="range" id="roughness" min="0" max="1" step="0.01" value="0.65"></div></div>
+      <div class="row"><label>Light intensity</label>
+        <div class="ctrl"><input type="range" id="lightInt" min="0" max="3" step="0.05" value="1.1"></div></div>
+    </div>
+
+    <div class="section">
+      <h2>View</h2>
+      <div class="row"><label>Projection</label>
+        <div class="ctrl"><select id="projection">
+          <option value="persp">Perspective</option>
+          <option value="ortho">Orthographic</option>
+        </select></div></div>
+      <button class="btn" id="resetView" style="margin-bottom:8px">⟲ Reset Camera (R)</button>
+      <button class="btn" id="screenshot" style="margin-bottom:8px">📷 Screenshot (P)</button>
+      <button class="btn" id="clearScene">🗑 Clear Scene</button>
+    </div>
+
+    <div class="section">
+      <h2>Model Info</h2>
+      <div id="info">No model loaded.</div>
+    </div>
+
+    <div class="section">
+      <h2>Supported Formats</h2>
+      <div class="fmt-list" id="fmtList"></div>
+    </div>
+  </div>
+</aside>
+
+<button id="toggleSidebar" title="Toggle panel">☰</button>
+
+<div id="dropZone"><div class="inner">
+  <h2>Drop to load</h2>
+  <p>Release your 3D file(s) here</p>
+</div></div>
+
+<div id="stage-msg">
+  <div class="big">No model loaded</div>
+  <div class="small">Click <b>Open 3D File</b> or drag a file into the window.<br>
+  For multi-file models (OBJ+MTL, GLTF+textures) select all related files together.</div>
+</div>
+
+<div id="hud">
+  <kbd>L-drag</kbd> rotate &nbsp; <kbd>R-drag</kbd> pan &nbsp; <kbd>scroll</kbd> zoom<br>
+  <span id="fps"></span>
+</div>
+
+<div id="toast"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
+import { ColladaLoader } from 'three/addons/loaders/ColladaLoader.js';
+import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
+import { TDSLoader } from 'three/addons/loaders/TDSLoader.js';
+import { VRMLLoader } from 'three/addons/loaders/VRMLLoader.js';
+import { VTKLoader } from 'three/addons/loaders/VTKLoader.js';
+import { PCDLoader } from 'three/addons/loaders/PCDLoader.js';
+import { XYZLoader } from 'three/addons/loaders/XYZLoader.js';
+import { AMFLoader } from 'three/addons/loaders/AMFLoader.js';
+import { USDZLoader } from 'three/addons/loaders/USDZLoader.js';
+
+// ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
+const SUPPORTED = ['stl','obj','gltf','glb','fbx','ply','dae','3mf','3ds','wrl','vrml','vtk','pcd','xyz','amf','usdz'];
+document.getElementById('fmtList').innerHTML =
+  SUPPORTED.map(f => `<span>.${f}</span>`).join('');
+
+// ---------------------------------------------------------------------------
+// Renderer / Scene / Camera
+// ---------------------------------------------------------------------------
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0d1117');
+
+let camera = makePerspective();
+function makePerspective() {
+  const c = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.01, 100000);
+  c.position.set(4, 3, 6);
+  return c;
+}
+function makeOrtho() {
+  const aspect = window.innerWidth/window.innerHeight;
+  const d = 5;
+  const c = new THREE.OrthographicCamera(-d*aspect, d*aspect, d, -d, 0.01, 100000);
+  c.position.set(4, 3, 6);
+  return c;
+}
+
+let controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+
+// ---------------------------------------------------------------------------
+// Lights & helpers
+// ---------------------------------------------------------------------------
+const hemi = new THREE.HemisphereLight(0xffffff, 0x444455, 0.9);
+scene.add(hemi);
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+keyLight.position.set(5, 10, 7.5);
+scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0xffffff, 0.5);
+fillLight.position.set(-6, 4, -5);
+scene.add(fillLight);
+const ambient = new THREE.AmbientLight(0xffffff, 0.25);
+scene.add(ambient);
+
+let gridHelper = new THREE.GridHelper(20, 20, 0x444c56, 0x21262d);
+scene.add(gridHelper);
+let axesHelper = new THREE.AxesHelper(3);
+axesHelper.visible = false;
+scene.add(axesHelper);
+
+// container holding the current model(s)
+let modelGroup = new THREE.Group();
+scene.add(modelGroup);
+
+// ---------------------------------------------------------------------------
+// UI helpers
+// ---------------------------------------------------------------------------
+const stageMsg = document.getElementById('stage-msg');
+function setStage(html, spinner=false) {
+  if (html === null) { stageMsg.classList.add('hide'); return; }
+  stageMsg.classList.remove('hide');
+  stageMsg.innerHTML = (spinner ? '<div class="spinner"></div>' : '') + html;
+}
+function toast(msg, type='') {
+  const el = document.createElement('div');
+  el.className = 'toast-item ' + type;
+  el.textContent = msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(() => { el.style.transition='opacity .4s'; el.style.opacity='0';
+    setTimeout(()=>el.remove(), 400); }, type==='err' ? 6000 : 3200);
+}
+
+// ---------------------------------------------------------------------------
+// Loaders
+// ---------------------------------------------------------------------------
+function makeGLTFLoader(manager) {
+  const loader = new GLTFLoader(manager);
+  const draco = new DRACOLoader();
+  draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/');
+  loader.setDRACOLoader(draco);
+  return loader;
+}
+
+// Default material applied to geometry-only formats
+function defaultMaterial() {
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(document.getElementById('modelColor').value),
+    metalness: parseFloat(document.getElementById('metalness').value),
+    roughness: parseFloat(document.getElementById('roughness').value),
+    flatShading: document.getElementById('flat').checked,
+    side: THREE.DoubleSide,
+  });
+}
+
+function geometryToMesh(geometry) {
+  geometry.computeVertexNormals?.();
+  if (geometry.hasAttribute && geometry.hasAttribute('color')) {
+    const m = defaultMaterial();
+    m.vertexColors = true;
+    return new THREE.Mesh(geometry, m);
+  }
+  return new THREE.Mesh(geometry, defaultMaterial());
+}
+
+function pointsToObject(geometry) {
+  const hasColor = geometry.hasAttribute && geometry.hasAttribute('color');
+  const mat = new THREE.PointsMaterial({
+    size: 0.02, sizeAttenuation: true, vertexColors: hasColor,
+    color: hasColor ? 0xffffff : new THREE.Color(document.getElementById('modelColor').value),
+  });
+  return new THREE.Points(geometry, mat);
+}
+
+/**
+ * Load a single primary file given as { name, ext, url, blobs }
+ * blobs is a Map of lowercase filename -> objectURL for companion resources.
+ */
+async function loadFile(name, ext, url, blobs) {
+  const manager = new THREE.LoadingManager();
+  // Resolve companion resources (textures, .bin, .mtl) from the dropped set.
+  manager.setURLModifier((resourceUrl) => {
+    const clean = resourceUrl.split('/').pop().split('?')[0].toLowerCase();
+    if (blobs.has(clean)) return blobs.get(clean);
+    try {
+      const decoded = decodeURIComponent(clean);
+      if (blobs.has(decoded)) return blobs.get(decoded);
+    } catch(e) {}
+    return resourceUrl;
+  });
+
+  switch (ext) {
+    case 'stl': {
+      const geo = await new STLLoader(manager).loadAsync(url);
+      modelGroup.add(geometryToMesh(geo));
+      break;
+    }
+    case 'ply': {
+      const geo = await new PLYLoader(manager).loadAsync(url);
+      // PLY may be a point cloud (no faces) or a mesh
+      if (geo.index || geo.attributes.normal) modelGroup.add(geometryToMesh(geo));
+      else modelGroup.add(geometryToMesh(geo));
+      break;
+    }
+    case 'obj': {
+      const objLoader = new OBJLoader(manager);
+      // Try to find a companion .mtl
+      let mtlName = null;
+      for (const k of blobs.keys()) { if (k.endsWith('.mtl')) { mtlName = k; break; } }
+      if (mtlName) {
+        try {
+          const mtl = await new MTLLoader(manager).loadAsync(blobs.get(mtlName));
+          mtl.preload();
+          objLoader.setMaterials(mtl);
+        } catch(e) { console.warn('MTL load failed', e); }
+      }
+      const obj = await objLoader.loadAsync(url);
+      ensureMaterials(obj);
+      modelGroup.add(obj);
+      break;
+    }
+    case 'gltf':
+    case 'glb': {
+      const gltf = await makeGLTFLoader(manager).loadAsync(url);
+      if (gltf.scene) modelGroup.add(gltf.scene);
+      setupAnimations(gltf);
+      break;
+    }
+    case 'fbx': {
+      const obj = await new FBXLoader(manager).loadAsync(url);
+      setupAnimations(obj);
+      modelGroup.add(obj);
+      break;
+    }
+    case 'dae': {
+      const collada = await new ColladaLoader(manager).loadAsync(url);
+      modelGroup.add(collada.scene);
+      break;
+    }
+    case '3mf': {
+      const obj = await new ThreeMFLoader(manager).loadAsync(url);
+      modelGroup.add(obj);
+      break;
+    }
+    case '3ds': {
+      const obj = await new TDSLoader(manager).loadAsync(url);
+      modelGroup.add(obj);
+      break;
+    }
+    case 'wrl':
+    case 'vrml': {
+      const obj = await new VRMLLoader(manager).loadAsync(url);
+      modelGroup.add(obj);
+      break;
+    }
+    case 'vtk': {
+      const geo = await new VTKLoader(manager).loadAsync(url);
+      modelGroup.add(geometryToMesh(geo));
+      break;
+    }
+    case 'pcd': {
+      const points = await new PCDLoader(manager).loadAsync(url);
+      modelGroup.add(points);
+      break;
+    }
+    case 'xyz': {
+      const geo = await new XYZLoader(manager).loadAsync(url);
+      modelGroup.add(pointsToObject(geo));
+      break;
+    }
+    case 'amf': {
+      const obj = await new AMFLoader(manager).loadAsync(url);
+      modelGroup.add(obj);
+      break;
+    }
+    case 'usdz': {
+      const obj = await new USDZLoader(manager).loadAsync(url);
+      modelGroup.add(obj);
+      break;
+    }
+    default:
+      throw new Error(`Unsupported format: .${ext}`);
+  }
+}
+
+function ensureMaterials(obj) {
+  obj.traverse?.((c) => {
+    if (c.isMesh && (!c.material || (Array.isArray(c.material) && c.material.length===0))) {
+      c.material = defaultMaterial();
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Animations
+// ---------------------------------------------------------------------------
+let mixer = null;
+let clock = new THREE.Clock();
+function setupAnimations(obj) {
+  const clips = obj.animations || (obj.scene && obj.scene.animations);
+  const root = obj.scene || obj;
+  if (clips && clips.length) {
+    mixer = new THREE.AnimationMixer(root);
+    clips.forEach(c => mixer.clipAction(c).play());
+    toast(`Playing ${clips.length} animation(s)`, 'ok');
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Frame / fit camera
+// ---------------------------------------------------------------------------
+function frameObject() {
+  const box = new THREE.Box3().setFromObject(modelGroup);
+  if (box.isEmpty()) return;
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+
+  // recenter model at origin
+  modelGroup.position.sub(center);
+
+  const maxDim = Math.max(size.x, size.y, size.z) || 1;
+
+  // adjust grid + helpers to model scale
+  scene.remove(gridHelper);
+  const gridSize = maxDim * 4;
+  gridHelper = new THREE.GridHelper(gridSize, 20, 0x444c56, 0x21262d);
+  gridHelper.position.y = -size.y/2 - maxDim*0.001;
+  gridHelper.visible = document.getElementById('grid').checked;
+  scene.add(gridHelper);
+  axesHelper.scale.setScalar(maxDim/3);
+
+  // place camera
+  const fitDist = maxDim / (2 * Math.tan((camera.fov||50) * Math.PI/360 || 0.45));
+  const dist = (camera.isOrthographicCamera ? maxDim*1.4 : fitDist * 1.6);
+  camera.position.set(dist*0.7, dist*0.55, dist);
+  camera.near = maxDim/1000;
+  camera.far = maxDim*1000;
+  if (camera.isOrthographicCamera) {
+    const aspect = window.innerWidth/window.innerHeight;
+    const d = maxDim*0.8;
+    camera.left=-d*aspect; camera.right=d*aspect; camera.top=d; camera.bottom=-d;
+  }
+  camera.updateProjectionMatrix();
+  controls.target.set(0,0,0);
+  controls.maxDistance = maxDim*50;
+  controls.update();
+
+  keyLight.position.set(maxDim*5, maxDim*10, maxDim*7);
+  fillLight.position.set(-maxDim*6, maxDim*4, -maxDim*5);
+}
+
+// ---------------------------------------------------------------------------
+// Model statistics
+// ---------------------------------------------------------------------------
+function updateInfo(fileName) {
+  let verts = 0, tris = 0, meshes = 0, objects = 0, points = 0, mats = new Set();
+  modelGroup.traverse((c) => {
+    objects++;
+    if (c.isMesh && c.geometry) {
+      meshes++;
+      const g = c.geometry;
+      const pos = g.attributes.position;
+      if (pos) verts += pos.count;
+      if (g.index) tris += g.index.count/3;
+      else if (pos) tris += pos.count/3;
+      if (c.material) (Array.isArray(c.material)?c.material:[c.material]).forEach(m=>mats.add(m.uuid));
+    }
+    if (c.isPoints && c.geometry?.attributes.position) {
+      points += c.geometry.attributes.position.count;
+    }
+  });
+  const box = new THREE.Box3().setFromObject(modelGroup);
+  const size = box.getSize(new THREE.Vector3());
+  const fmt = (n) => n.toLocaleString();
+  const rows = [];
+  rows.push(`<div><span class="ikey">File:</span> <b>${fileName}</b></div>`);
+  if (meshes)  rows.push(`<div><span class="ikey">Meshes:</span> ${fmt(meshes)}</div>`);
+  if (verts)   rows.push(`<div><span class="ikey">Vertices:</span> ${fmt(verts)}</div>`);
+  if (tris)    rows.push(`<div><span class="ikey">Triangles:</span> ${fmt(Math.round(tris))}</div>`);
+  if (points)  rows.push(`<div><span class="ikey">Points:</span> ${fmt(points)}</div>`);
+  if (mats.size) rows.push(`<div><span class="ikey">Materials:</span> ${mats.size}</div>`);
+  rows.push(`<div><span class="ikey">Size:</span> ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}</div>`);
+  document.getElementById('info').innerHTML = rows.join('');
+}
+
+// ---------------------------------------------------------------------------
+// Orchestration: handle a set of dropped/selected files
+// ---------------------------------------------------------------------------
+const PRIMARY_EXTS = SUPPORTED;
+async function handleFiles(fileList) {
+  const files = Array.from(fileList);
+  if (!files.length) return;
+
+  // Build a blob map for companion resources.
+  const blobs = new Map();
+  for (const f of files) {
+    blobs.set(f.name.toLowerCase(), URL.createObjectURL(f));
+  }
+
+  // Identify primary model files.
+  const primaries = files.filter(f => PRIMARY_EXTS.includes(extOf(f.name)));
+  if (!primaries.length) {
+    toast('No renderable 3D file found in selection. Supported: ' + SUPPORTED.join(', '), 'err');
+    cleanupBlobs(blobs);
+    return;
+  }
+
+  clearScene(false);
+  setStage(`Loading <b>${primaries.map(f=>f.name).join(', ')}</b>…`, true);
+
+  let loadedNames = [];
+  for (const f of primaries) {
+    const ext = extOf(f.name);
+    const url = blobs.get(f.name.toLowerCase());
+    try {
+      await loadFile(f.name, ext, url, blobs);
+      loadedNames.push(f.name);
+    } catch (err) {
+      console.error(err);
+      toast(`Failed to load ${f.name}: ${err.message || err}`, 'err');
+    }
+  }
+
+  if (!modelGroup.children.length) {
+    setStage(`<div class="big">Could not load model</div>
+      <div class="small">The file may be corrupt or use an unsupported variant.</div>`);
+    cleanupBlobs(blobs);
+    return;
+  }
+
+  applyAppearance();
+  frameObject();
+  updateInfo(loadedNames.join(', '));
+  setStage(null);
+  toast(`Loaded ${loadedNames.join(', ')}`, 'ok');
+
+  // Revoke companion blob URLs after a tick (primary geometry already parsed).
+  setTimeout(() => cleanupBlobs(blobs), 8000);
+}
+
+function cleanupBlobs(blobs) { blobs.forEach(u => URL.revokeObjectURL(u)); }
+function extOf(name) { return name.split('.').pop().toLowerCase(); }
+
+// ---------------------------------------------------------------------------
+// Appearance application
+// ---------------------------------------------------------------------------
+function applyAppearance() {
+  const useMat = document.getElementById('useMat').checked;
+  const wire = document.getElementById('wireframe').checked;
+  const flat = document.getElementById('flat').checked;
+  const color = new THREE.Color(document.getElementById('modelColor').value);
+  const metal = parseFloat(document.getElementById('metalness').value);
+  const rough = parseFloat(document.getElementById('roughness').value);
+
+  modelGroup.traverse((c) => {
+    if (!c.isMesh && !c.isPoints) return;
+    const mats = Array.isArray(c.material) ? c.material : [c.material];
+    mats.forEach((m) => {
+      if (!m) return;
+      m.wireframe = wire && !c.isPoints;
+      if (c.isMesh) {
+        if (!useMat) {
+          // Override with uniform standard material look
+          if (!m._origColor) m._origColor = m.color ? m.color.clone() : null;
+          m.color = color.clone();
+          if ('metalness' in m) m.metalness = metal;
+          if ('roughness' in m) m.roughness = rough;
+          if (m.map) { m._origMap = m.map; m.map = null; }
+        } else {
+          if (m._origColor) m.color.copy(m._origColor);
+          if (m._origMap !== undefined && m._origMap) { m.map = m._origMap; }
+        }
+        if ('flatShading' in m) { m.flatShading = flat; }
+      }
+      m.needsUpdate = true;
+    });
+  });
+}
+
+function clearScene(resetMsg=true) {
+  if (mixer) { mixer.stopAllAction(); mixer = null; }
+  modelGroup.traverse((c) => {
+    if (c.geometry) c.geometry.dispose?.();
+    if (c.material) (Array.isArray(c.material)?c.material:[c.material]).forEach(m=>{
+      m.map?.dispose?.(); m.dispose?.();
+    });
+  });
+  scene.remove(modelGroup);
+  modelGroup = new THREE.Group();
+  scene.add(modelGroup);
+  if (resetMsg) {
+    setStage(`<div class="big">No model loaded</div>
+      <div class="small">Click <b>Open 3D File</b> or drag a file into the window.</div>`);
+    document.getElementById('info').textContent = 'No model loaded.';
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Controls wiring
+// ---------------------------------------------------------------------------
+const $ = (id) => document.getElementById(id);
+
+$('openBtn').onclick = () => $('fileInput').click();
+$('fileInput').onchange = (e) => { handleFiles(e.target.files); e.target.value=''; };
+
+$('autoRotate').onchange = (e) => { controls.autoRotate = e.target.checked; };
+$('wireframe').onchange = applyAppearance;
+$('flat').onchange = applyAppearance;
+$('useMat').onchange = applyAppearance;
+$('modelColor').oninput = applyAppearance;
+$('metalness').oninput = applyAppearance;
+$('roughness').oninput = applyAppearance;
+
+$('grid').onchange = (e) => { gridHelper.visible = e.target.checked; };
+$('axes').onchange = (e) => { axesHelper.visible = e.target.checked; };
+$('bgColor').oninput = (e) => { scene.background = new THREE.Color(e.target.value); };
+$('lightInt').oninput = (e) => {
+  const v = parseFloat(e.target.value);
+  keyLight.intensity = v; hemi.intensity = v*0.8; fillLight.intensity = v*0.45;
+};
+
+$('projection').onchange = (e) => {
+  const pos = camera.position.clone();
+  const tgt = controls.target.clone();
+  camera = e.target.value === 'ortho' ? makeOrtho() : makePerspective();
+  camera.position.copy(pos);
+  controls.dispose();
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.autoRotate = $('autoRotate').checked;
+  controls.target.copy(tgt);
+  if (modelGroup.children.length) frameObject(); else controls.update();
+};
+
+$('resetView').onclick = () => { if (modelGroup.children.length) frameObject(); };
+$('clearScene').onclick = () => clearScene(true);
+$('screenshot').onclick = takeScreenshot;
+
+function takeScreenshot() {
+  renderer.render(scene, camera);
+  renderer.domElement.toBlob((blob) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'render-' + Date.now() + '.png';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+    toast('Screenshot saved', 'ok');
+  });
+}
+
+$('toggleSidebar').onclick = () => $('sidebar').classList.toggle('collapsed');
+
+// keyboard shortcuts
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === 'r' || e.key === 'R') { if (modelGroup.children.length) frameObject(); }
+  if (e.key === 'p' || e.key === 'P') takeScreenshot();
+  if (e.key === 'w' || e.key === 'W') { $('wireframe').checked = !$('wireframe').checked; applyAppearance(); }
+  if (e.key === 'g' || e.key === 'G') { $('grid').checked = !$('grid').checked; gridHelper.visible = $('grid').checked; }
+});
+
+// ---------------------------------------------------------------------------
+// Drag & drop
+// ---------------------------------------------------------------------------
+const dropZone = $('dropZone');
+let dragCounter = 0;
+window.addEventListener('dragenter', (e) => { e.preventDefault(); dragCounter++; dropZone.classList.add('active'); });
+window.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect='copy'; });
+window.addEventListener('dragleave', (e) => { e.preventDefault(); dragCounter--; if (dragCounter<=0){ dragCounter=0; dropZone.classList.remove('active'); } });
+window.addEventListener('drop', (e) => {
+  e.preventDefault(); dragCounter=0; dropZone.classList.remove('active');
+  if (e.dataTransfer.files && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+});
+
+// ---------------------------------------------------------------------------
+// Resize
+// ---------------------------------------------------------------------------
+window.addEventListener('resize', () => {
+  const w = window.innerWidth, h = window.innerHeight;
+  if (camera.isPerspectiveCamera) { camera.aspect = w/h; }
+  else { const aspect=w/h; const d=(camera.top); camera.left=-d*aspect; camera.right=d*aspect; }
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
+
+// ---------------------------------------------------------------------------
+// Render loop
+// ---------------------------------------------------------------------------
+let frames = 0, lastFpsTime = performance.now();
+const fpsEl = $('fps');
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  if (mixer) mixer.update(dt);
+  controls.update();
+  renderer.render(scene, camera);
+
+  frames++;
+  const now = performance.now();
+  if (now - lastFpsTime >= 1000) {
+    fpsEl.textContent = frames + ' fps';
+    frames = 0; lastFpsTime = now;
+  }
+}
+animate();
+
+// initial stage message
+setStage(`<div class="big">No model loaded</div>
+  <div class="small">Click <b>Open 3D File</b> or drag a file into the window.<br>
+  For multi-file models (OBJ+MTL, GLTF+textures) select all related files together.</div>`);
+
+// expose for debugging
+window.__renderer = { scene, camera, renderer, controls };
+</script>
+</body>
+</html>
