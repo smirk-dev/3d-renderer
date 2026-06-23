@@ -1,0 +1,64 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+.topbar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background: var(--header);
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+.mid {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.toolStrip {
+  flex: none;
+  width: 44px;
+  background: var(--panel-2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+}
+.dock {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  overflow: hidden;
+  min-width: 0;
+}
+.dock > .region { flex: 1; min-height: 0; border-bottom: 1px solid var(--border); display: flex; }
+.dock > .region:last-child { border-bottom: none; }
+.center {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  background: var(--bg);
+}
+.bottom {
+  flex: none;
+  display: flex;
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+  min-height: 0;
+}
+.bottom > .region { flex: 1; min-width: 0; border-right: 1px solid var(--border); display: flex; }
+.bottom > .region:last-child { border-right: none; }
+
+.splitV { flex: none; width: 5px; cursor: col-resize; background: transparent; }
+.splitV:hover { background: var(--accent-soft); }
+.splitH { flex: none; height: 5px; cursor: row-resize; background: transparent; }
+.splitH:hover { background: var(--accent-soft); }
+
+.fill { flex: 1; min-width: 0; min-height: 0; display: flex; }
+.fill > * { flex: 1; min-width: 0; min-height: 0; }
