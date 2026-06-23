@@ -1,0 +1,185 @@
+/* ---------------------------------------------------------------------------
+   InspectorPanel styles. Reads global theme vars from theme.css; keeps number
+   rows compact with X/Y/Z laid out inline. Scoped via CSS modules so class
+   names don't collide with other panels.
+   --------------------------------------------------------------------------- */
+
+.subtitle {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted-2);
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Section -------------------------------------------------------------- */
+.section {
+  margin-bottom: 10px;
+}
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* The control side of a Row. */
+.control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- Number / vec3 -------------------------------------------------------- */
+.numInput {
+  width: 100%;
+  min-width: 0;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 3px 5px;
+}
+/* Hide the native spinner buttons for a cleaner DCC look. */
+.numInput::-webkit-outer-spin-button,
+.numInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.numInput {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.vec3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.axis {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.axis > span {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted-2);
+  width: 9px;
+  flex: none;
+}
+.axis[data-axis='x'] > span { color: #f0686b; }
+.axis[data-axis='y'] > span { color: #7bd88f; }
+.axis[data-axis='z'] > span { color: #6fa8f5; }
+
+/* ---- Slider --------------------------------------------------------------- */
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.slider > input[type='range'] {
+  flex: 1;
+  min-width: 0;
+}
+.slider .numInput {
+  width: 52px;
+  flex: none;
+}
+
+/* ---- Checkbox ------------------------------------------------------------- */
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 12px;
+}
+
+/* ---- Modifiers ------------------------------------------------------------ */
+.addModifier select {
+  width: auto;
+  font-size: 11px;
+  padding: 2px 4px;
+}
+.modifierEmpty {
+  color: var(--muted-2);
+  font-size: 11px;
+  padding: 4px 0;
+}
+.modifierList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.modifierItem {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  overflow: hidden;
+}
+.modifierHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  background: var(--panel-3);
+}
+.modifierName {
+  flex: 1;
+  font-size: 12px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.collapseBtn,
+.removeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11px;
+  border-radius: 3px;
+  flex: none;
+}
+.collapseBtn:hover,
+.removeBtn:hover {
+  background: var(--border);
+  color: var(--text);
+}
+.removeBtn:hover {
+  color: var(--danger);
+}
+.modifierBody {
+  padding: 6px;
+}
