@@ -1,0 +1,79 @@
+/* ConsolePanel — monospace log list with level-colored rows.
+   Colors map onto the shared theme tokens (ok/warn/danger) for consistency. */
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filter {
+  width: 130px;
+  height: 22px;
+  padding: 2px 7px;
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  background: var(--panel);
+}
+
+.line {
+  display: flex;
+  gap: 8px;
+  padding: 1px 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  border-left: 2px solid transparent;
+}
+
+.line:hover {
+  background: var(--panel-2);
+}
+
+.level {
+  flex: none;
+  width: 38px;
+  text-transform: uppercase;
+  font-size: 10px;
+  opacity: 0.85;
+  user-select: none;
+}
+
+.message {
+  flex: 1;
+  color: var(--text);
+}
+
+/* Level coloring: tint the gutter + the level tag. */
+.info {
+  border-left-color: var(--border-strong);
+}
+.info .level {
+  color: var(--muted);
+}
+
+.warn {
+  border-left-color: var(--warn);
+}
+.warn .level,
+.warn .message {
+  color: var(--warn);
+}
+
+.error {
+  border-left-color: var(--danger);
+}
+.error .level,
+.error .message {
+  color: var(--danger);
+}

@@ -1,0 +1,211 @@
+/* ---------------------------------------------------------------------------
+   EditModeBar — floating pill overlaid on the top-center of the viewport while
+   editing. Uses theme vars so it tracks the active (dark/light) theme. The
+   parent positions the overlay container; the bar itself is a self-contained
+   ~34px-tall rounded strip with a subtle shadow.
+   --------------------------------------------------------------------------- */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  max-width: calc(100% - 24px);
+  padding: 0 6px 0 8px;
+  border-radius: 18px;
+  /* Semi-transparent panel so the viewport faintly shows through. */
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(8px);
+  font-size: 12px;
+  color: var(--text);
+  user-select: none;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.section {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* ---- Left: badge + node name ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.nodeName {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+/* ---- Separators / spacing ---- */
+.sep {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  flex: none;
+  margin: 0 2px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+  min-width: 8px;
+}
+
+/* ---- Element-mode toggle ---- */
+.modeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--font);
+  transition: 0.12s;
+}
+
+.modeBtn:hover {
+  background: var(--panel-3);
+  color: var(--text);
+}
+
+.modeBtn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.modeIcon {
+  font-size: 13px;
+  line-height: 1;
+  width: 12px;
+  text-align: center;
+}
+
+.modeLabel {
+  font-size: 12px;
+}
+
+/* ---- Quick ops ---- */
+.opBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--panel-3);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--font);
+  transition: 0.12s;
+}
+
+.opBtn:hover {
+  background: var(--border);
+  border-color: var(--border-strong);
+}
+
+/* ---- Right: selection readout ---- */
+.readout {
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.stat b {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 8px;
+  text-align: right;
+}
+
+.statKey {
+  color: var(--muted-2);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* ---- Exit ---- */
+.exitBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--panel-3);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--font);
+  transition: 0.12s;
+}
+
+.exitBtn:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.exitBtn:hover .kbd {
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #fff;
+}
+
+/* ---- Shared keyboard hint chip ---- */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  height: 15px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--panel-2) 80%, transparent);
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  line-height: 1;
+}
+
+/* Collapse verbose labels on tight viewports; keep icons + ops readable. */
+@media (max-width: 880px) {
+  .modeLabel {
+    display: none;
+  }
+  .nodeName {
+    max-width: 90px;
+  }
+}

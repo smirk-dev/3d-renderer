@@ -1,4 +1,16 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Vite / tooling caches
+.vite/
+*.tsbuildinfo
+
 # Personal/sample 3D scan files (loaded at runtime via upload, not bundled)
+# NOTE: these patterns also ignore bundled assets if ever placed in-repo — keep
+# importable sample assets under a path excluded from these globs if needed.
 *.stl
 *.obj
 *.glb
@@ -10,5 +22,5 @@
 .DS_Store
 Thumbs.db
 
-# Vercel
+# Deploy
 .vercel

@@ -1,0 +1,122 @@
+/* Asset browser: a compact, scannable resource grid for the Shading workspace. */
+
+.hiddenInput {
+  display: none;
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 6px 8px;
+  flex: none;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.tab {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.12s;
+}
+.tab:hover {
+  color: var(--text);
+  background: var(--panel-3);
+}
+.tabActive {
+  color: var(--accent-hover);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  overflow: hidden;
+  text-align: left;
+}
+
+.cardButton {
+  cursor: pointer;
+  transition: 0.12s;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+}
+.cardButton:hover {
+  border-color: var(--accent);
+  background: var(--panel-3);
+}
+
+.thumb {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.geoThumb {
+  background: linear-gradient(135deg, var(--panel-3), var(--panel));
+  color: var(--accent-hover);
+}
+
+.texThumb {
+  background: var(--panel-3);
+  color: var(--muted);
+}
+
+.texImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.swatch {
+  /* checker backdrop so light/transparent-ish swatches stay readable */
+  background-image:
+    linear-gradient(45deg, var(--border) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--border) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--border) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--border) 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+}
+
+.cardName {
+  font-size: 11px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cardMeta {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
